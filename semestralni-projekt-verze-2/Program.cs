@@ -5,13 +5,14 @@ Console.Clear();
 decimal totalIncome = 0;
 decimal totalExpenses = 0;
 
-// jednorozměrné pole s názvy kategorií výdajů (nemění se, proto ho máme před smyčkou)
+// jednorozměrná pole s názvy kategorií (nemění se, proto je máme před smyčkou)
 string[] categories = { "Jídlo", "Doprava", "Bydlení", "Zábava", "Oblečení", "Ostatní" };
+string[] incomeCategories = { "Výplata", "Brigáda", "Kapesné", "Dárek", "Ostatní" };
 
 // historie transakcí - tři pole stejné délky, stejný index = jedna transakce
 // pole mají pevnou velikost, proto si zároveň hlídáme počet zapsaných transakcí
 bool[] histIsIncome = new bool[100];   // true = příjem, false = výdaj
-int[] histCategory = new int[100];     // index kategorie (u příjmu -1)
+int[] histCategory = new int[100];     // index kategorie (v poli incomeCategories nebo categories podle typu)
 decimal[] histAmount = new decimal[100]; // částka transakce
 int histCount = 0;                     // kolik transakcí je zatím zapsáno
 
@@ -30,17 +31,8 @@ while(again.ToLower() == "a")
     Console.WriteLine("**********************************************");
     Console.ResetColor();
 
-    // aktuální stav financí - zelený, pokud je zůstatek kladný nebo nulový, jinak červený
-    if(totalIncome - totalExpenses >= 0)
-    {
-        Console.ForegroundColor = ConsoleColor.Green;
-    }
-    else
-    {
-        Console.ForegroundColor = ConsoleColor.Red;
-    }
-    Console.WriteLine($"Příjmy: {totalIncome} Kč; Výdaje: {totalExpenses} Kč; Zůstatek: {totalIncome - totalExpenses} Kč");
-    Console.ResetColor();
+    // aktuální stav financí (výpis i barvu řeší vlastní metoda PrintBalance)
+    PrintBalance(totalIncome, totalExpenses);
     Console.WriteLine();
 
     // menu - výběr akce
@@ -48,14 +40,7 @@ while(again.ToLower() == "a")
     Console.WriteLine("2. Přidat výdaj");
     Console.WriteLine("3. Zobrazit historii transakcí");
     Console.WriteLine("4. Zobrazit výdaje podle kategorií");
-    Console.Write("Vyberte možnost (1-4):");
-    int choice;
-    while(!int.TryParse(Console.ReadLine(), out choice) || choice < 1 || choice > 4)
-    {
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.Write("Neplatná volba! Zadejte číslo od 1 do 4:");
-        Console.ResetColor();
-    }
+    int choice = ReadInt("Vyberte možnost (1-4):", 1, 4);
     Console.WriteLine();
 
 
@@ -77,7 +62,7 @@ while(again.ToLower() == "a")
                 if(histIsIncome[i])
                 {
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine($"{i + 1}. Příjem +{histAmount[i]} Kč");
+                    Console.WriteLine($"{i + 1}. Příjem +{histAmount[i]} Kč ({incomeCategories[histCategory[i]]})");
                 }
                 else
                 {
@@ -96,7 +81,7 @@ while(again.ToLower() == "a")
         decimal[] categorySums = new decimal[categories.Length];
         for(int i = 0; i < histCount; i++)
         {
-            // do součtu patří jen výdaje (příjem má kategorii -1 a do pole by se nevešel)
+            // do součtu patří jen výdaje (příjmy mají kategorie z jiného pole)
             if(!histIsIncome[i])
             {
                 categorySums[histCategory[i]] += histAmount[i];
@@ -128,55 +113,45 @@ while(again.ToLower() == "a")
     }
     else
     {
-        // kategorii vybíráme jen u výdaje, příjem zatím kategorii nemá
-        int category = 0;
-        if(choice == 2)
+        // podle typu transakce vybereme, ze kterého pole kategorií budeme nabízet
+        string[] list;
+        if(choice == 1)
         {
-            // výpis kategorií pomocí cyklu for
+            list = incomeCategories;
+            Console.WriteLine("Kategorie příjmů:");
+        }
+        else
+        {
+            list = categories;
             Console.WriteLine("Kategorie výdajů:");
-            for(int i = 0; i < categories.Length; i++)
-            {
-                Console.WriteLine($"{i + 1}. {categories[i]}");
-            }
-
-            //vstup kategorie (číslo musí být v rozsahu 1 až počet kategorií)
-            Console.Write($"Vyberte kategorii (1-{categories.Length}):");
-            while(!int.TryParse(Console.ReadLine(), out category) || category < 1 || category > categories.Length)
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.Write($"Neplatná volba! Zadejte číslo od 1 do {categories.Length}:");
-                Console.ResetColor();
-            }
         }
 
-
-        //vstup částky (musí být kladné číslo)
-        Console.Write("Zadejte částku v Kč:");
-        decimal amount;
-        while(!decimal.TryParse(Console.ReadLine(), out amount) || amount <= 0)
+        // výpis kategorií pomocí cyklu for
+        for(int i = 0; i < list.Length; i++)
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.Write("Nezadali jste kladné číslo! Zadejte částku znovu:");
-            Console.ResetColor();
+            Console.WriteLine($"{i + 1}. {list[i]}");
         }
+
+        //vstup kategorie a částky - kontrolu vstupu řeší vlastní metody
+        // kategorie je číslovaná od 1, pole se indexuje od 0, proto "- 1"
+        int category = ReadInt($"Vyberte kategorii (1-{list.Length}):", 1, list.Length) - 1;
+        decimal amount = ReadAmount("Zadejte částku v Kč:");
 
 
         //Jádro algoritmu
 
         // přičtení částky k příslušnému součtu a zápis do historie
         histAmount[histCount] = amount;
+        histCategory[histCount] = category;
         if(choice == 1)
         {
             totalIncome += amount;
             histIsIncome[histCount] = true;
-            histCategory[histCount] = -1;
         }
         else
         {
             totalExpenses += amount;
             histIsIncome[histCount] = false;
-            // kategorie je číslovaná od 1, pole se indexuje od 0, proto "category - 1"
-            histCategory[histCount] = category - 1;
         }
         histCount++; // další transakce se zapíše na další volné místo
 
@@ -190,26 +165,17 @@ while(again.ToLower() == "a")
         if(choice == 1)
         {
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"Přidán příjem: {amount} Kč;");
+            Console.WriteLine($"Přidán příjem: {amount} Kč; Kategorie: {list[category]};");
         }
         else
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"Přidán výdaj: {amount} Kč; Kategorie: {categories[category - 1]};");
+            Console.WriteLine($"Přidán výdaj: {amount} Kč; Kategorie: {list[category]};");
         }
         Console.ResetColor();
 
         // stav financí po přidání transakce
-        if(totalIncome - totalExpenses >= 0)
-        {
-            Console.ForegroundColor = ConsoleColor.Green;
-        }
-        else
-        {
-            Console.ForegroundColor = ConsoleColor.Red;
-        }
-        Console.WriteLine($"Příjmy: {totalIncome} Kč; Výdaje: {totalExpenses} Kč; Zůstatek: {totalIncome - totalExpenses} Kč");
-        Console.ResetColor();
+        PrintBalance(totalIncome, totalExpenses);
         Console.WriteLine("==============================");
         Console.WriteLine();
     }
@@ -226,4 +192,54 @@ while(again.ToLower() == "a")
 
 
 
+}
+
+
+// ============================================================
+//  Vlastní metody
+//  Metoda je pojmenovaný kus kódu, který můžeme zavolat na více místech.
+//  Díky tomu se TryParse smyčky nemusí opisovat pořád dokola.
+// ============================================================
+
+// načte celé číslo v rozsahu min až max, dokud uživatel nezadá platnou hodnotu
+int ReadInt(string text, int min, int max)
+{
+    int value;
+    Console.Write(text);
+    while(!int.TryParse(Console.ReadLine(), out value) || value < min || value > max)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.Write($"Neplatná volba! Zadejte celé číslo od {min} do {max}:");
+        Console.ResetColor();
+    }
+    return value;
+}
+
+// načte kladnou částku (nejvýše 1 miliarda), dokud uživatel nezadá platnou hodnotu
+decimal ReadAmount(string text)
+{
+    decimal value;
+    Console.Write(text);
+    while(!decimal.TryParse(Console.ReadLine(), out value) || value <= 0 || value > 1000000000)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.Write("Nezadali jste kladné číslo (max. 1 miliarda)! Zadejte částku znovu:");
+        Console.ResetColor();
+    }
+    return value;
+}
+
+// vypíše příjmy, výdaje a zůstatek; zelená = kladný nebo nulový zůstatek, červená = záporný
+void PrintBalance(decimal income, decimal expenses)
+{
+    if(income - expenses >= 0)
+    {
+        Console.ForegroundColor = ConsoleColor.Green;
+    }
+    else
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+    }
+    Console.WriteLine($"Příjmy: {income} Kč; Výdaje: {expenses} Kč; Zůstatek: {income - expenses} Kč");
+    Console.ResetColor();
 }
