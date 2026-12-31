@@ -1,0 +1,15 @@
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\bin\Debug\net10.0\semestralni-projekt-verze-1.exe
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\bin\Debug\net10.0\semestralni-projekt-verze-1.deps.json
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\bin\Debug\net10.0\semestralni-projekt-verze-1.runtimeconfig.json
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\bin\Debug\net10.0\semestralni-projekt-verze-1.dll
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\bin\Debug\net10.0\semestralni-projekt-verze-1.pdb
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\semestralni-projekt-verze-1.GeneratedMSBuildEditorConfig.editorconfig
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\semestralni-projekt-verze-1.AssemblyInfoInputs.cache
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\semestralni-projekt-verze-1.AssemblyInfo.cs
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\semestralni-projekt-verze-1.csproj.CoreCompileInputs.cache
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\semestralni-projekt-verze-1.sourcelink.json
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\semestralni-projekt-verze-1.dll
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\refint\semestralni-projekt-verze-1.dll
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\semestralni-projekt-verze-1.pdb
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\semestralni-projekt-verze-1.genruntimeconfig.cache
+C:\aaa\github-fm-is-26-27-semestralni-projekt\semestralni-projekt-verze-1\obj\Debug\net10.0\ref\semestralni-projekt-verze-1.dll

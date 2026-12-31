@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("semestralni-projekt-verze-1")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7a1c3f1e0d8ee49de55782647a0c330a54abfcec")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+607455f0815ee78713b6662cf451dadf57f7cd1f")]
 [assembly: System.Reflection.AssemblyProductAttribute("semestralni-projekt-verze-1")]
 [assembly: System.Reflection.AssemblyTitleAttribute("semestralni-projekt-verze-1")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
