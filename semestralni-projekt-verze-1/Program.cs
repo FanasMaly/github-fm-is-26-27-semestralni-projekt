@@ -21,26 +21,40 @@ while(again.ToLower() == "a")
 {
     Console.WriteLine();
     Console.Clear();
+    Console.ForegroundColor = ConsoleColor.Cyan;
     Console.WriteLine("**********************************************");
     Console.WriteLine("******* Správce osobních financí *************");
     Console.WriteLine("**********************************************");
     Console.WriteLine("************** František Malý ****************");
     Console.WriteLine("**********************************************");
     Console.WriteLine("**********************************************");
+    Console.ResetColor();
 
-    // aktuální stav financí
+    // aktuální stav financí - zelený, pokud je zůstatek kladný nebo nulový, jinak červený
+    if(totalIncome - totalExpenses >= 0)
+    {
+        Console.ForegroundColor = ConsoleColor.Green;
+    }
+    else
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+    }
     Console.WriteLine($"Příjmy: {totalIncome} Kč; Výdaje: {totalExpenses} Kč; Zůstatek: {totalIncome - totalExpenses} Kč");
+    Console.ResetColor();
     Console.WriteLine();
 
     // menu - výběr akce
     Console.WriteLine("1. Přidat příjem");
     Console.WriteLine("2. Přidat výdaj");
     Console.WriteLine("3. Zobrazit historii transakcí");
-    Console.Write("Vyberte možnost (1-3):");
+    Console.WriteLine("4. Zobrazit výdaje podle kategorií");
+    Console.Write("Vyberte možnost (1-4):");
     int choice;
-    while(!int.TryParse(Console.ReadLine(), out choice) || choice < 1 || choice > 3)
+    while(!int.TryParse(Console.ReadLine(), out choice) || choice < 1 || choice > 4)
     {
-        Console.Write("Neplatná volba! Zadejte číslo od 1 do 3:");
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.Write("Neplatná volba! Zadejte číslo od 1 do 4:");
+        Console.ResetColor();
     }
     Console.WriteLine();
 
@@ -62,20 +76,55 @@ while(again.ToLower() == "a")
             {
                 if(histIsIncome[i])
                 {
+                    Console.ForegroundColor = ConsoleColor.Green;
                     Console.WriteLine($"{i + 1}. Příjem +{histAmount[i]} Kč");
                 }
                 else
                 {
+                    Console.ForegroundColor = ConsoleColor.Red;
                     Console.WriteLine($"{i + 1}. Výdaj  -{histAmount[i]} Kč ({categories[histCategory[i]]})");
                 }
+                Console.ResetColor();
             }
         }
+        Console.WriteLine("==============================");
+    }
+    else if(choice == 4)
+    {
+        // součty výdajů podle kategorií - počítáme je z historie
+        // pole categorySums má stejnou délku jako pole categories, stejný index = stejná kategorie
+        decimal[] categorySums = new decimal[categories.Length];
+        for(int i = 0; i < histCount; i++)
+        {
+            // do součtu patří jen výdaje (příjem má kategorii -1 a do pole by se nevešel)
+            if(!histIsIncome[i])
+            {
+                categorySums[histCategory[i]] += histAmount[i];
+            }
+        }
+
+        Console.WriteLine("==============================");
+        Console.WriteLine("Výdaje podle kategorií:");
+        for(int c = 0; c < categories.Length; c++)
+        {
+            // kategorie s nějakými výdaji zvýrazníme červeně
+            if(categorySums[c] > 0)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+            }
+            Console.WriteLine($"{categories[c].PadRight(10)} {categorySums[c]} Kč");
+            Console.ResetColor();
+        }
+        Console.WriteLine("------------------------------");
+        Console.WriteLine($"Celkem     {totalExpenses} Kč");
         Console.WriteLine("==============================");
     }
     else if(histCount >= histAmount.Length)
     {
         // pole je plné, další transakci už nelze zapsat
+        Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine($"Historie je plná ({histAmount.Length} transakcí), další transakci nelze přidat.");
+        Console.ResetColor();
     }
     else
     {
@@ -94,7 +143,9 @@ while(again.ToLower() == "a")
             Console.Write($"Vyberte kategorii (1-{categories.Length}):");
             while(!int.TryParse(Console.ReadLine(), out category) || category < 1 || category > categories.Length)
             {
+                Console.ForegroundColor = ConsoleColor.Red;
                 Console.Write($"Neplatná volba! Zadejte číslo od 1 do {categories.Length}:");
+                Console.ResetColor();
             }
         }
 
@@ -104,7 +155,9 @@ while(again.ToLower() == "a")
         decimal amount;
         while(!decimal.TryParse(Console.ReadLine(), out amount) || amount <= 0)
         {
+            Console.ForegroundColor = ConsoleColor.Red;
             Console.Write("Nezadali jste kladné číslo! Zadejte částku znovu:");
+            Console.ResetColor();
         }
 
 
@@ -136,14 +189,27 @@ while(again.ToLower() == "a")
 
         if(choice == 1)
         {
+            Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine($"Přidán příjem: {amount} Kč;");
         }
         else
         {
+            Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine($"Přidán výdaj: {amount} Kč; Kategorie: {categories[category - 1]};");
         }
+        Console.ResetColor();
 
+        // stav financí po přidání transakce
+        if(totalIncome - totalExpenses >= 0)
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+        }
         Console.WriteLine($"Příjmy: {totalIncome} Kč; Výdaje: {totalExpenses} Kč; Zůstatek: {totalIncome - totalExpenses} Kč");
+        Console.ResetColor();
         Console.WriteLine("==============================");
         Console.WriteLine();
     }
