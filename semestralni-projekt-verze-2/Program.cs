@@ -68,7 +68,8 @@ while(again.ToLower() == "a")
     Console.WriteLine("3. Zobrazit historii transakcí");
     Console.WriteLine("4. Zobrazit výdaje podle kategorií");
     Console.WriteLine("5. Nastavit měsíční limit");
-    int choice = ReadInt("Vyberte možnost (1-5):", 1, 5);
+    Console.WriteLine("6. Smazat poslední transakci");
+    int choice = ReadInt("Vyberte možnost (1-6):", 1, 6);
     Console.WriteLine();
 
 
@@ -159,6 +160,64 @@ while(again.ToLower() == "a")
             Console.WriteLine("Měsíční limit byl vypnut.");
         }
         Console.ResetColor();
+        Console.WriteLine("==============================");
+    }
+    else if(choice == 6)
+    {
+        // smazání poslední transakce
+        Console.WriteLine("==============================");
+
+        if(histCount == 0)
+        {
+            Console.WriteLine("Není co mazat, historie je prázdná.");
+        }
+        else
+        {
+            // poslední zapsaná transakce má index histCount - 1
+            int last = histCount - 1;
+
+            // výpis transakce, kterou chceme smazat
+            if(histIsIncome[last])
+            {
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine($"Poslední transakce: {histDate[last]:dd.MM.yyyy} Příjem +{histAmount[last]} Kč ({incomeCategories[histCategory[last]]})");
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"Poslední transakce: {histDate[last]:dd.MM.yyyy} Výdaj  -{histAmount[last]} Kč ({categories[histCategory[last]]})");
+            }
+            Console.ResetColor();
+
+            // potvrzení, aby se transakce nesmazala omylem
+            Console.Write("Opravdu ji chcete smazat? Zadejte a pro ano, cokoli jiného pro ne:");
+            string answer = Console.ReadLine() ?? "";
+
+            if(answer.ToLower() == "a")
+            {
+                // částku odečteme od příslušného součtu
+                if(histIsIncome[last])
+                {
+                    totalIncome -= histAmount[last];
+                }
+                else
+                {
+                    totalExpenses -= histAmount[last];
+                }
+
+                // stačí zmenšit počítadlo, starý záznam v poli se později přepíše novou transakcí
+                histCount--;
+                SaveData(fileName, histIsIncome, histCategory, histAmount, histDate, histCount);
+
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Transakce byla smazána.");
+                Console.ResetColor();
+            }
+            else
+            {
+                Console.WriteLine("Mazání bylo zrušeno.");
+            }
+        }
         Console.WriteLine("==============================");
     }
     else if(histCount >= histAmount.Length)
