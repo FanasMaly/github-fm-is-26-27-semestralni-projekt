@@ -1,5 +1,8 @@
 ﻿using System.Globalization; // potřebujeme pro CultureInfo a NumberStyles (zápis a čtení čísel ze souboru)
 
+// nastavení kódování konzole, aby se správně zobrazoval znak bloku (█) v grafu
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+
 // jako první si připravíme smyčku pro opakování programu
 Console.Clear();
 
@@ -17,6 +20,8 @@ decimal monthlyLimit = LoadLimit(limitFileName);
 // jednorozměrná pole s názvy kategorií (nemění se, proto je máme před smyčkou)
 string[] categories = { "Jídlo", "Doprava", "Bydlení", "Zábava", "Oblečení", "Ostatní" };
 string[] incomeCategories = { "Výplata", "Brigáda", "Kapesné", "Dárek", "Ostatní" };
+string[] monthNames = { "Leden", "Únor", "Březen", "Duben", "Květen", "Červen",
+                        "Červenec", "Srpen", "Září", "Říjen", "Listopad", "Prosinec" };
 
 // historie transakcí - čtyři pole stejné délky, stejný index = jedna transakce
 // pole mají pevnou velikost, proto si zároveň hlídáme počet zapsaných transakcí
@@ -59,7 +64,7 @@ while(again.ToLower() == "a")
 
     // aktuální stav financí a stav měsíčního limitu (výpis i barvu řeší vlastní metody)
     PrintBalance(totalIncome, totalExpenses);
-    PrintLimitStatus(MonthExpenses(histIsIncome, histAmount, histDate, histCount, DateTime.Now.Year, DateTime.Now.Month), monthlyLimit);
+    PrintLimitStatus(MonthSum(histIsIncome, histAmount, histDate, histCount, DateTime.Now.Year, DateTime.Now.Month, false), monthlyLimit);
     Console.WriteLine();
 
     // menu - výběr akce
@@ -69,7 +74,8 @@ while(again.ToLower() == "a")
     Console.WriteLine("4. Zobrazit výdaje podle kategorií");
     Console.WriteLine("5. Nastavit měsíční limit");
     Console.WriteLine("6. Smazat poslední transakci");
-    int choice = ReadInt("Vyberte možnost (1-6):", 1, 6);
+    Console.WriteLine("7. Měsíční přehled s grafem");
+    int choice = ReadInt("Vyberte možnost (1-7):", 1, 7);
     Console.WriteLine();
 
 
@@ -220,6 +226,56 @@ while(again.ToLower() == "a")
         }
         Console.WriteLine("==============================");
     }
+    else if(choice == 7)
+    {
+        // měsíční přehled: uživatel vybere měsíc a rok
+        int month = ReadInt("Zadejte měsíc (1-12):", 1, 12);
+        int year = ReadInt("Zadejte rok (např. 2027):", 2000, 2100);
+
+        decimal monthIncome = MonthSum(histIsIncome, histAmount, histDate, histCount, year, month, true);
+        decimal monthExpenses = MonthSum(histIsIncome, histAmount, histDate, histCount, year, month, false);
+
+        // součty výdajů v tomto měsíci podle kategorií (stejný index = stejná kategorie)
+        decimal[] monthSums = new decimal[categories.Length];
+        for(int i = 0; i < histCount; i++)
+        {
+            if(!histIsIncome[i] && histDate[i].Year == year && histDate[i].Month == month)
+            {
+                monthSums[histCategory[i]] += histAmount[i];
+            }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("==============================");
+        Console.WriteLine($"Přehled: {monthNames[month - 1]} {year}");
+        Console.WriteLine("------------------------------");
+
+        if(monthExpenses == 0)
+        {
+            Console.WriteLine("V tomto měsíci nejsou žádné výdaje.");
+        }
+        else
+        {
+            Console.WriteLine("Výdaje podle kategorií:");
+            for(int c = 0; c < categories.Length; c++)
+            {
+                // délka sloupce grafu = podíl kategorie na všech výdajích měsíce (nejvýše 30 znaků)
+                int barLength = (int)(monthSums[c] / monthExpenses * 30);
+
+                string left = $"{categories[c].PadRight(10)} {monthSums[c]} Kč";
+                Console.Write(left.PadRight(28) + " ");
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(new string('█', barLength));
+                Console.ResetColor();
+            }
+        }
+
+        Console.WriteLine("------------------------------");
+        // příjmy, výdaje a zůstatek za vybraný měsíc
+        PrintBalance(monthIncome, monthExpenses);
+        PrintLimitStatus(monthExpenses, monthlyLimit);
+        Console.WriteLine("==============================");
+    }
     else if(histCount >= histAmount.Length)
     {
         // pole je plné, další transakci už nelze zapsat
@@ -300,7 +356,7 @@ while(again.ToLower() == "a")
         // po výdaji zkontrolujeme měsíční limit (u příjmu to nemá smysl)
         if(choice == 2)
         {
-            PrintLimitStatus(MonthExpenses(histIsIncome, histAmount, histDate, histCount, DateTime.Now.Year, DateTime.Now.Month), monthlyLimit);
+            PrintLimitStatus(MonthSum(histIsIncome, histAmount, histDate, histCount, DateTime.Now.Year, DateTime.Now.Month, false), monthlyLimit);
         }
         Console.WriteLine("==============================");
         Console.WriteLine();
@@ -377,13 +433,14 @@ void PrintBalance(decimal income, decimal expenses)
     Console.ResetColor();
 }
 
-// spočítá součet výdajů v zadaném měsíci a roce (příjmy a jiné měsíce se přeskočí)
-decimal MonthExpenses(bool[] isIncome, decimal[] amount, DateTime[] date, int count, int year, int month)
+// spočítá součet příjmů (wantIncome = true) nebo výdajů (wantIncome = false) v zadaném měsíci a roce
+// transakce opačného typu a z jiných měsíců se přeskočí
+decimal MonthSum(bool[] isIncome, decimal[] amount, DateTime[] date, int count, int year, int month, bool wantIncome)
 {
     decimal sum = 0;
     for(int i = 0; i < count; i++)
     {
-        if(!isIncome[i] && date[i].Year == year && date[i].Month == month)
+        if(isIncome[i] == wantIncome && date[i].Year == year && date[i].Month == month)
         {
             sum += amount[i];
         }
@@ -411,7 +468,7 @@ void PrintLimitStatus(decimal spent, decimal limit)
     else if(percent >= 80)
     {
         Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine($"Varování: tento měsíc je vyčerpáno {percent:F0} % limitu (zbývá {limit - spent} Kč).");
+        Console.WriteLine($"Varování: vyčerpáno {percent:F0} % limitu (zbývá {limit - spent} Kč).");
     }
     else
     {
