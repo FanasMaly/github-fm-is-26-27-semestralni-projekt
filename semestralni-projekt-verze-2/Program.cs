@@ -1,6 +1,5 @@
 ﻿using System.Globalization; // potřebujeme pro CultureInfo a NumberStyles (zápis a čtení čísel ze souboru)
 
-
 // jako první si připravíme smyčku pro opakování programu
 Console.Clear();
 
