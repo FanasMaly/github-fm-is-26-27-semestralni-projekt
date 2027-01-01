@@ -75,7 +75,8 @@ while(again.ToLower() == "a")
     Console.WriteLine("5. Nastavit měsíční limit");
     Console.WriteLine("6. Smazat poslední transakci");
     Console.WriteLine("7. Měsíční přehled s grafem");
-    int choice = ReadInt("Vyberte možnost (1-7):", 1, 7);
+    Console.WriteLine("8. Roční tabulka výdajů");
+    int choice = ReadInt("Vyberte možnost (1-8):", 1, 8);
     Console.WriteLine();
 
 
@@ -275,6 +276,78 @@ while(again.ToLower() == "a")
         PrintBalance(monthIncome, monthExpenses);
         PrintLimitStatus(monthExpenses, monthlyLimit);
         Console.WriteLine("==============================");
+    }
+    else if(choice == 8)
+    {
+        // roční tabulka výdajů: řádky = měsíce, sloupce = kategorie výdajů
+        int year = ReadInt("Zadejte rok (např. 2027):", 2000, 2100);
+
+        // vícerozměrné (dvourozměrné) pole: první index = měsíc (0-11), druhý index = kategorie
+        decimal[,] table = new decimal[12, categories.Length];
+        for(int i = 0; i < histCount; i++)
+        {
+            if(!histIsIncome[i] && histDate[i].Year == year)
+            {
+                // měsíc je číslovaný od 1, pole se indexuje od 0, proto "Month - 1"
+                table[histDate[i].Month - 1, histCategory[i]] += histAmount[i];
+            }
+        }
+
+        Console.WriteLine();
+        Console.WriteLine($"Roční tabulka výdajů {year} (Kč)");
+
+        // hlavička tabulky
+        Console.Write("Měsíc".PadRight(10));
+        for(int c = 0; c < categories.Length; c++)
+        {
+            Console.Write(categories[c].PadLeft(9));
+        }
+        Console.WriteLine("Celkem".PadLeft(10));
+        Console.WriteLine(new string('-', 10 + 9 * categories.Length + 10));
+
+        // řádky tabulky = měsíce; zároveň počítáme součty sloupců a celý rok
+        decimal[] columnSums = new decimal[categories.Length];
+        decimal yearTotal = 0;
+        for(int m = 0; m < 12; m++)
+        {
+            Console.Write(monthNames[m].PadRight(10));
+            decimal rowSum = 0;
+            for(int c = 0; c < categories.Length; c++)
+            {
+                rowSum += table[m, c];
+                columnSums[c] += table[m, c];
+
+                // nulové hodnoty zobrazíme jako pomlčku, aby byla tabulka přehlednější
+                string cell = "-";
+                if(table[m, c] > 0)
+                {
+                    cell = table[m, c].ToString("F0");
+                }
+                Console.Write(cell.PadLeft(9));
+            }
+            yearTotal += rowSum;
+
+            // celkový součet měsíce obarvíme podle limitu (červená = překročen, žlutá = alespoň 80 %)
+            if(monthlyLimit > 0 && rowSum > monthlyLimit)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+            }
+            else if(monthlyLimit > 0 && rowSum >= monthlyLimit * 0.8m)
+            {
+                Console.ForegroundColor = ConsoleColor.Yellow;
+            }
+            Console.WriteLine(rowSum.ToString("F0").PadLeft(10));
+            Console.ResetColor();
+        }
+
+        // poslední řádek: součty jednotlivých kategorií za celý rok
+        Console.WriteLine(new string('-', 10 + 9 * categories.Length + 10));
+        Console.Write("Celkem".PadRight(10));
+        for(int c = 0; c < categories.Length; c++)
+        {
+            Console.Write(columnSums[c].ToString("F0").PadLeft(9));
+        }
+        Console.WriteLine(yearTotal.ToString("F0").PadLeft(10));
     }
     else if(histCount >= histAmount.Length)
     {
